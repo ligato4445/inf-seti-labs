@@ -21,6 +21,6 @@ docker compose up -d --build
 docker compose run --rm -v "$PWD/test_app.py:/app/test_app.py:ro" vision python -m unittest -v test_app
 ```
 
-Тесты проверяют страницу, загрузку файла и ответы приложения с подменой запроса к Roboflow. Реальный облачный запрос требует действующего ключа Roboflow. Результат описан в [общем отчёте](../Общий_отчёт_ЛР1-4.docx).
+Тесты проверяют страницу, загрузку файла и ответы приложения с подменой запроса к Roboflow. Реальный облачный запрос требует действующего ключа Roboflow. Результат описан в [общем отчёте](../Общий_отчёт_ЛР1-5.docx).
 
 [Документация Roboflow Serverless Cloud API](https://docs.roboflow.com/deployment/roboflow-cloud/serverless-api).
