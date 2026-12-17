@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторная № 3 — компьютерное зрение</title>
+  <style>
+    body { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #192738; }
+    h1 { line-height: 1.2; margin-bottom: .5rem; }
+    label { display: block; font-weight: 600; margin-bottom: .4rem; }
+    input, button { font: inherit; }
+    input { max-width: 100%; }
+    button { display: block; margin-top: 1rem; padding: .4rem .9rem; cursor: pointer; }
+    img { display: block; max-width: 100%; max-height: 22rem; margin-top: 1.25rem; border-radius: .3rem; }
+    [role=status] { padding: .5rem .75rem; background: #edf2f7; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Обнаружение объектов на фото</h1>
+    <p>Изображение отправляется в Roboflow. Поддерживаются JPEG, PNG и WebP до 10 МБ.</p>
+    <form method="post" enctype="multipart/form-data">
+      <label for="image">Изображение</label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <button type="submit">Распознать объекты</button>
+    </form>
+    $notice
+    $preview
+    $objects
+  </main>
+</body>
+</html>

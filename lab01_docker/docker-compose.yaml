@@ -1,0 +1,8 @@
+name: cloud-lab1
+
+services:
+  web:
+    image: cloud-lab1-web:1.0
+    scale: 2
+    ports:
+      - "127.0.0.1:8081-8082:8000"

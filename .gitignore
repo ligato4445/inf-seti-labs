@@ -1,0 +1,11 @@
+# Local credentials and generated files
+.env
+.env.*
+!.env.example
+cloud.env
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.DS_Store
+~$*

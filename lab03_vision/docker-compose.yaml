@@ -1,0 +1,9 @@
+name: cloud-lab3-vision
+services:
+  vision:
+    build: .
+    image: cloud-lab3-vision:1.0
+    ports:
+      - "127.0.0.1:8093:8000"
+    environment:
+      ROBOFLOW_API_KEY: ${ROBOFLOW_API_KEY:-}

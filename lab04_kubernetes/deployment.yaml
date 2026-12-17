@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab04-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lab04-web
+  template:
+    metadata:
+      labels:
+        app: lab04-web
+    spec:
+      containers:
+        - name: web
+          image: cloud-lab4-web:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000

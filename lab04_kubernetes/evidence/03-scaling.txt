@@ -1,0 +1,17 @@
+deployment.apps/lab04-web scaled
+Waiting for deployment "lab04-web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "lab04-web" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE
+lab04-web-cdc9896f-27rhp   1/1     Running   0          46s
+lab04-web-cdc9896f-7ftcp   1/1     Running   0          46s
+lab04-web-cdc9896f-w28bs   1/1     Running   0          1s
+deployment.apps/lab04-web scaled
+deployment "lab04-web" successfully rolled out
+NAME                       READY   STATUS        RESTARTS   AGE
+lab04-web-cdc9896f-27rhp   1/1     Running       0          46s
+lab04-web-cdc9896f-7ftcp   1/1     Running       0          46s
+lab04-web-cdc9896f-w28bs   1/1     Terminating   0          1s
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+lab04-web   2/2     2            2           46s
+{"message":"Hello from Docker!","hostname":"lab04-web-cdc9896f-27rhp"}
+HTTP 200

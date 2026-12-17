@@ -1,0 +1,12 @@
+name: cloud-lab02-s3-cloud
+
+services:
+  web:
+    build: .
+    image: cloud-lab02-s3-web:1.0
+    env_file:
+      - ${LAB02_CLOUD_ENV_FILE:-${HOME}/.config/lab02_s3/cloud.env}
+    environment:
+      AWS_EC2_METADATA_DISABLED: "true"
+    ports:
+      - "127.0.0.1:8092:8000"

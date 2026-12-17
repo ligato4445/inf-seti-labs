@@ -1,0 +1,12 @@
+deployment.apps/lab04-web created
+service/lab04-web created
+Waiting for deployment "lab04-web" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "lab04-web" rollout to finish: 1 of 2 updated replicas are available...
+deployment "lab04-web" successfully rolled out
+NAME                       READY   STATUS    RESTARTS   AGE
+lab04-web-cdc9896f-27rhp   1/1     Running   0          0s
+lab04-web-cdc9896f-7ftcp   1/1     Running   0          0s
+NAME        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
+lab04-web   ClusterIP   10.104.188.226   <none>        80/TCP    0s
+NAME              ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+lab04-web-vhlpv   IPv4          8000    10.244.0.3,10.244.0.4   0s

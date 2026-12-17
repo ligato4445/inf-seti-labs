@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объектное хранилище S3</title>
+<style>
+  body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; color: #172436; }
+  section { border-top: 1px solid #ccd4df; margin-top: 1rem; }
+  form, #bucket-list { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+  label { display: grid; }
+  button, input { font: inherit; padding: .2rem .4rem; }
+  button { cursor: pointer; }
+  [aria-current="true"] { font-weight: bold; }
+  table { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+  th, td { padding: .4rem; border-bottom: 1px solid #ccd4df; text-align: left; overflow-wrap: anywhere; }
+  td button, td a { margin-right: .4rem; }
+  .error { color: #a3222a; }
+</style>
+<main>
+  <h1>Объектное хранилище S3</h1>
+  <p><strong id="provider"></strong> <span id="status">Подключение…</span></p>
+  <p id="notice" role="status"></p>
+
+  <section>
+    <h2>Бакеты</h2>
+    <form id="bucket-form">
+      <label>Имя нового бакета <input id="bucket-name" required minlength="3" maxlength="63"></label>
+      <button>Создать</button>
+    </form>
+    <p id="bucket-list"></p>
+  </section>
+
+  <section id="selected" hidden>
+    <h2 id="selected-name"></h2>
+    <button id="delete-bucket">Удалить бакет</button>
+    <h3>Объекты</h3>
+    <form id="upload-form">
+      <label>Файл <input id="object-file" name="file" type="file" required></label>
+      <label>Ключ (необязательно) <input id="object-key" name="key" placeholder="photos/demo.png"></label>
+      <button>Загрузить</button>
+    </form>
+    <p id="object-empty">Бакет пуст.</p>
+    <table id="object-table" hidden>
+      <thead><tr><th>Ключ</th><th>Байт</th><th>Действия</th></tr></thead>
+      <tbody id="object-list"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+  // Страница работает с HTTP-маршрутами FastAPI в main.py.
+  const byId = id => document.getElementById(id);
+  const bucketsURL = "/api/buckets";
+  let bucket = "";
+  let busy = false;
+
+  async function api(url, method = "GET", body, headers) {
+    const response = await fetch(url, {method, body, headers});
+    if (response.ok) return response.status === 204 ? null : response.json();
+    const error = await response.json().catch(() => ({}));
+    const message = typeof error.detail === "string" ? error.detail : "Запрос не выполнен.";
+    throw new Error(message + " (HTTP " + response.status + ")");
+  }
+
+  function run(action) {
+    return async event => {
+      event?.preventDefault();
+      if (busy) return;
+      busy = true;
+      byId("notice").textContent = "";
+      byId("notice").className = "";
+      try {
+        await action();
+      } catch (error) {
+        byId("notice").textContent = error.message;
+        byId("notice").className = "error";
+      } finally {
+        busy = false;
+      }
+    };
+  }
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function button(text, action) {
+    const node = element("button", text);
+    node.onclick = run(action);
+    return node;
+  }
+
+  // Кодируем ключ как параметр URL, чтобы сохранить пробелы, кириллицу и символы вроде +.
+  const bucketURL = name => bucketsURL + "/" + encodeURIComponent(name);
+  const objectURL = (name, key) => bucketURL(name) + "/object?" + new URLSearchParams({key});
+
+  async function openBucket(name) {
+    // При выборе бакета запрашиваем список его объектов и заново рисуем таблицу.
+    const objects = name ? (await api(bucketURL(name) + "/objects")).objects : [];
+    bucket = name;
+    byId("selected").hidden = !name;
+    byId("selected-name").textContent = name;
+    byId("object-empty").hidden = objects.length > 0;
+    byId("object-table").hidden = objects.length === 0;
+    byId("object-list").replaceChildren(...objects.map(item => objectRow(name, item)));
+    for (const node of byId("bucket-list").children) {
+      node.setAttribute("aria-current", String(node.textContent === name));
+    }
+  }
+
+  async function refreshBuckets(preferred = bucket) {
+    const {buckets} = await api(bucketsURL);
+    const names = buckets.map(item => item.name);
+    byId("bucket-list").replaceChildren(...names.map(name => button(name, () => openBucket(name))));
+    await openBucket(names.includes(preferred) ? preferred : (names[0] || ""));
+  }
+
+  function objectRow(name, item) {
+    // Просмотр и скачивание читают один объект. Параметр download меняет ответ браузеру.
+    const url = objectURL(name, item.key);
+    const view = element("a", "Просмотр");
+    view.href = url;
+    view.target = "_blank";
+    view.rel = "noopener";
+    const download = element("a", "Скачать");
+    download.href = url + "&download=true";
+    const actions = document.createElement("td");
+    actions.append(view, download, button("Удалить", async () => {
+      if (!confirm("Удалить объект " + item.key + "?")) return;
+      await api(url, "DELETE");
+      await openBucket(name);
+      byId("notice").textContent = "Объект " + item.key + " удалён.";
+    }));
+    const row = document.createElement("tr");
+    row.append(element("td", item.key), element("td", item.size), actions);
+    return row;
+  }
+
+  byId("bucket-form").onsubmit = run(async () => {
+    // При создании бакета серверу нужно только его имя в JSON.
+    const name = byId("bucket-name").value.trim();
+    await api(bucketsURL, "POST", JSON.stringify({name}), {"Content-Type": "application/json"});
+    byId("bucket-form").reset();
+    await refreshBuckets(name);
+    byId("notice").textContent = "Бакет " + name + " создан.";
+  });
+
+  byId("upload-form").onsubmit = run(async () => {
+    // FormData передаёт содержимое файла и, если введён, ключ объекта.
+    const data = new FormData(byId("upload-form"));
+    if (!data.get("key")) data.delete("key");
+    const {key} = await api(bucketURL(bucket) + "/objects", "POST", data);
+    byId("upload-form").reset();
+    await openBucket(bucket);
+    byId("notice").textContent = "Объект " + key + " загружен.";
+  });
+
+  byId("delete-bucket").onclick = run(async () => {
+    const name = bucket;
+    if (!confirm("Удалить бакет " + name + "?")) return;
+    await api(bucketURL(name), "DELETE");
+    await refreshBuckets();
+    byId("notice").textContent = "Бакет " + name + " удалён.";
+  });
+
+  run(async () => {
+    const config = await api("/api/config");
+    byId("provider").textContent = config.provider;
+    byId("bucket-name").placeholder = config.bucket_prefix + "demo";
+    await refreshBuckets();
+    byId("status").textContent = "Подключено";
+    byId("status").className = "ok";
+  })();
+</script>
+</html>
